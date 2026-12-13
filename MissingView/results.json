@@ -1,0 +1,90 @@
+{
+  "seed": 20261213,
+  "tree": {
+    "depth": 17,
+    "paired_nodes": 262143,
+    "calibration_count": 5,
+    "held_out": 262138,
+    "lower_bound": 4,
+    "conditioning": 655.0178905028088,
+    "four_max_error": 1.776573666601473e-14,
+    "four_rms": 4.544643221539532e-15,
+    "five_rms": 0.6117009146563359,
+    "five_max_error": 1.136896242119983,
+    "five_misses_over_1e_8": 262108,
+    "LL_miss": 0.3200000000000002,
+    "six_matching_points_rank": 5,
+    "full_three_view_ranks": [
+      4,
+      5
+    ],
+    "quantized_ranks": {
+      "32": [
+        2,
+        2
+      ],
+      "64": [
+        2,
+        4
+      ],
+      "128": [
+        4,
+        5
+      ],
+      "256": [
+        4,
+        5
+      ],
+      "512": [
+        4,
+        5
+      ],
+      "1024": [
+        4,
+        5
+      ]
+    },
+    "fitted_affine": [
+      [
+        -0.469471562785883,
+        -1.6568512087458647e-15
+      ],
+      [
+        1.3655743202889425e-14,
+        -0.5150380749100629
+      ],
+      [
+        0.8829475928589192,
+        1.7763568394002505e-15
+      ],
+      [
+        -7.38509151137448e-15,
+        0.8571673007021213
+      ],
+      [
+        0.21999999999999298,
+        -0.13000000000000017
+      ]
+    ]
+  },
+  "controls": {
+    "correct_by_dimension": {
+      "2": 100,
+      "3": 100,
+      "4": 100,
+      "5": 100,
+      "6": 100,
+      "7": 100,
+      "8": 100
+    },
+    "correct": 700,
+    "total": 700,
+    "rank_from_5D_when_axis_hidden": {
+      "4": 100
+    },
+    "pinhole_3D_affine_rank4": 100,
+    "pinhole_trials": 100,
+    "pinhole_3D_projective_full_rank": 0,
+    "shuffled_3D_projective_rank": 9
+  }
+}
