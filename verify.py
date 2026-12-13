@@ -98,6 +98,8 @@ def main():
     for script in ("certify.py", "pixel_proof.py"):
         print(run(SOURCE / script).rstrip())
     print(run(ROOT / "review" / "audit.py").rstrip())
+    print(run(ROOT / "phase_proof.py").rstrip())
+    print(run(ROOT / "review" / "decay.py").rstrip())
     if not args.proofs:
         check_reference()
         check_review()

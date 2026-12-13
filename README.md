@@ -106,7 +106,13 @@ Two of its five calibration points, `LRL` and `RLR`, switch twice. The solver ha
 | [Hide the fifth coordinate from every camera](MissingView/results.json) | The estimator saw only four directions in all 100 trials. |
 | [Use perspective cameras on a 3D scene](MissingView/test.py) | The affine test reported four dimensions in all 100 trials. A separate perspective test rejected none. |
 
-In a separate [grid alignment test](review/Findings.md#what-failed-in-the-grid-trials), the revised estimator could not fit a unique set of camera weights in 422 of 1,000 coarse-grid trials. The fitted decay coefficient was still unique in those trials.
+**Can we measure the fading effect even when we can’t calibrate the camera?** In [422 of 1,000 trials](review/Findings.md#what-failed-in-the-grid-trials) at 30 pixels per unit, multiple camera settings fit equally well. Within each trial, all those settings gave the same estimate of how fast the effect faded.
+
+[Four branches explain why](review/Findings.md#why-the-decay-coefficient-stays-unique). For both triggers, the fitted decay coefficient stays unique at every shared grid alignment from 20 pixels per unit upward.
+
+[What can the pixels actually tell us?](review/Findings.md#can-two-different-decay-factors-produce-the-same-pixels) At 150 pixels per unit with zero grid offsets, **0.712, 0.720 and 0.722** all produce exactly the same 15 rounded observations for the repeat rule. The joint fit returns **0.70823**. It adjusts the camera to fit pixel centers. A unique best fit can leave the underlying decay ambiguous.
+
+![The joint fit at 0.70823 falls outside the interval from about 0.71131 to 0.72279 that reproduces the pixels with the original baseline. The generator at 0.72 lies inside.](media/decay-interval.svg)
 
 The deeper branches all belong to one synthetic tree. A better test would let an agent choose its own measurements in unfamiliar worlds, including worlds where **no available observation can settle the question**.
 
@@ -122,6 +128,6 @@ python3 -m pip install -r requirements.txt
 python3 verify.py
 ```
 
-For a first pass, give someone [only the blind data and questions](review/Blind-Review.md). Ask for two predictions and one chosen address before sharing the matching row from the [answer key](review/answers.csv). For someone who already knows the result, use the [second review brief](review/Follow-Up.md).
+For a first pass, give someone [only the blind data and questions](review/Blind-Review.md). Ask for two predictions and one chosen address before sharing the matching row from the [answer key](review/answers.csv). For someone who already knows the result, use the [second review brief](review/Follow-Up.md). For the grid conjecture and five rival laws, the [third review brief](review/Third-Pass.md) contains everything in one file.
 
 [Experimental notes and prior work](EXPERIMENTS.md) · [Math and rendering instructions](MissingView/README.md) · [All 700 rank trials](MissingView/trials.csv)

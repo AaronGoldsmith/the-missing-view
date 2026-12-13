@@ -20,8 +20,9 @@ HALF = Q(1, 2)
 def data():
     text = Path(__file__).with_name("Blind-Review.md").read_text(encoding="utf-8")
     raw = text.split("```csv\n")[1].split("```")[0]
-    followup = Path(__file__).with_name("Follow-Up.md").read_text(encoding="utf-8")
-    assert followup.split("```csv\n")[1].split("```")[0] == raw
+    for name in ("Follow-Up.md", "Third-Pass.md"):
+        followup = Path(__file__).with_name(name).read_text(encoding="utf-8")
+        assert followup.split("```csv\n")[1].split("```")[0] == raw
     rows = {}
     for word, *values in list(csv.reader(raw.splitlines()))[1:]:
         assert len(values) == 6
@@ -79,6 +80,18 @@ def rival(word):
     return amount
 
 
+def switch_cutoff(word):
+    """The reviewer's alternative stops adding drops after two switches."""
+    switches = 0
+    amount = ZERO
+    for i, (a, b) in enumerate(zip(word, word[1:])):
+        if a != b:
+            switches += 1
+        elif switches <= 1:
+            amount += Q("0.32") * Q("0.72")**i
+    return amount
+
+
 def check_rank(rows):
     def minor(names, columns):
         return [[rows[w][j] - rows["root"][j] for j in columns] for w in names]
@@ -110,8 +123,9 @@ def check_rank(rows):
     assert error < Q(7, 10**17) < EPS
     print(f"Max Cx replacement {float(error):.3g}. Minimum rank at ±1e-9 is 5.")
     for w in observed:
-        shifts = offsets("" if w == "root" else w)
-        assert shifts[0] == rival("" if w == "root" else w)
+        word = "" if w == "root" else w
+        shifts = offsets(word)
+        assert shifts[0] == rival(word) == switch_cutoff(word)
         assert all(abs(cy[w] - s - rows[w][5]) < EPS for s in shifts)
     return {w: tuple(cy[w] - s for s in offsets(w)) for w in WORDS}
 
@@ -219,13 +233,17 @@ def main():
           *(f"{float(x):+.10f}" for x in models["LLLL"]))
     disagreement = [w for w in WORDS if offsets(w)[0] != rival(w)]
     assert disagreement == ["LRLL", "RLRR"]
-    assert rival("LRLL") - offsets("LRLL")[0] == Q("0.064512")
+    assert [w for w in WORDS if offsets(w)[0] != switch_cutoff(w)] == disagreement
+    assert switch_cutoff("LRLL") == 0 and offsets("LRLL")[0] == Q("0.165888")
+    assert rival("LRLL") == Q("0.2304")
     print("Geometric vs the post-reveal rival disagree only at", disagreement)
     for phase in (ZERO, HALF):
         design_check(rows, models, phase, args.table)
     coarse = phase_areas(rows, 30)
     assert set(coarse) == {3, 4, 5}
-    assert Q("0.56375337") < coarse[5] < Q("0.56375338")
+    assert Q("0.0322878045") < coarse[3] < Q("0.0322878046")
+    assert Q("0.4039588192") < coarse[4] < Q("0.4039588193")
+    assert Q("0.4362466237") < 1 - coarse[5] < Q("0.4362466238")
     assert phase_areas(rows, 150) == {5: Q(1)}
 
 

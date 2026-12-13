@@ -10,6 +10,8 @@ A second AI agent received the [challenge](Blind-Review.md), used its five-ancho
 
 The [original revision](https://github.com/AaronGoldsmith/the-missing-view/tree/4ab3e60bc17c9486bcc04db8527c46570ed747ae) preserves the starting point. The three-way comparison, alternative clock, precision certificate and grid experiments below came **after** the reveal. The original animation and paper illustrate the ideal construction.
 
+The reviewer later reported reproducing the grid results from the findings and sampling script. The [all-phase proof](#why-the-decay-coefficient-stays-unique) and [fixed-baseline interval](#can-two-different-decay-factors-produce-the-same-pixels) were developed after that report. The [third review brief](Third-Pass.md) contains the questions and data without the answers.
+
 ## Three meanings of dimension
 
 | Object under fixed affine cameras | Minimum dimension | Evidence |
@@ -58,6 +60,8 @@ Eight of the 16 histories maximize the G versus L gap of 0.025088. Among those e
 
 **A counterexample constructed after the reveal.** Let every earlier repeat advance the decay clock, but count only the first earlier switch. With clock value k the next repeat adds `0.32 × (0.72^k)`. This matches G on all 15 training points, LLLL and RRRR. At depth four the only disagreements are LRLL and RLRR. For LRLL the two early switches count once, so the drop is 0.2304 instead of 0.165888. This is a witness to non-uniqueness. We have no evidence the simulator follows this rival.
 
+The reviewer's counterexample stops adding drops after a second switch. It singles out the same two paths for disagreement with G, but its prediction at LRLL goes the other way. The three drops are 0 for the reviewer's cutoff, 0.165888 for G and 0.2304 for our clock. Agreement on where to look still leaves different predictions about what we will see.
+
 ## What changes when you round?
 
 We tested two goals for the same set of four-turn queries. The second is a design diagnostic. It makes no claim that unknown camera weights and an unknown rule can be jointly identified from those observations.
@@ -84,27 +88,111 @@ The counts cover unordered sets chosen in advance. At half a pixel, LLLL gives �
 
 ## What failed in the grid trials?
 
-We varied the alignment of a **single tree** with a pixel grid. A and B share the same horizontal and vertical offsets, preserving equality through depth two. C gets a separate pair. Each offset is uniform over one pixel and fixed across all rows. We rounded the 15 training rows and refit the [joint estimator](../anchor_check.py). This test has no independent per-point sensor noise.
+We varied the alignment of a **single tree** with a pixel grid. A and B share the same horizontal and vertical offsets, preserving equality through depth two. C gets a separate pair. Each offset is uniform over one pixel and fixed across all rows. We scaled the coordinates, added the offsets, rounded to the nearest integer with ties to even on the 15 training rows and refit the [joint estimator](../anchor_check.py). This test has no independent per-point sensor noise.
 
 | Pixels per unit | Visible design ranks 3 / 4 / 5 | Full 11-parameter fits per trigger | Median decay on full fits, repeat / switch |
 | ---: | ---: | ---: | ---: |
 | 30 | 28 / 394 / 578 | 578 of 1,000 | 0.6932 / 0.7164 |
 | 150 | 0 / 0 / 1,000 | 1,000 of 1,000 | 0.7180 / 0.7219 |
 
-The target is 0.72. Repeats and switches share the same grid draws. The two camera outputs each contribute a copy of the visible design. In every sampled case the column for decay adds one further direction, conditional on the fitted two-turn offsets. Thus the 422 deficient fits lack unique camera weights, while the least-squares decay coefficient remains unique. The original solver declines to return an entire model in those cases. The diagnostic script also prints the decay estimates for that subset. Uniqueness does not establish accuracy.
+The target is 0.72. Repeats and switches share the same grid draws. The script counts visible design ranks directly and checks the joint rank on every draw. A follow-up reviewer reproduced those counts and asked whether a different alignment of C could ever make the decay term redundant. The answer for these two experiments follows from four particular branches.
 
-**An exact cross-check for the visible design.** Using the 15 printed A and B pairs, partition each phase axis at the positions where any coordinate rounds to a new integer. Each rectangle has constant rounded input rows, apart from boundaries of zero area. Weight its rank by its area. At 30 pixels per unit the fraction below rank five is **43.6246624%**. At 150 it is zero. The 42.2% above is a finite-sample estimate. The phase calculation concerns the input design only and makes no assertion about every possible C phase.
+## Why the decay coefficient stays unique
+
+**Result.** At every scale of at least 20 pixels per unit, for every alignment of the four grid offsets, both triggers satisfy
+
+$$
+\operatorname{rank}(S)=2\operatorname{rank}(D)+1.
+$$
+
+Here $D$ has the 15 rounded rows $[A_x,A_y,B_x,B_y,1]$. The [joint system](../anchor_check.py) is $S=[D\otimes I_2\mid p]$. The first ten columns fit two camera outputs. The last column $p$ multiplies the decay coefficient. Everything here is conditional on the two-turn effects estimated from the first seven rows.
+
+Adding $p$ raises the rank exactly when a camera adjustment cannot reproduce it. In that case, two least-squares solutions must give the same decay coefficient. Otherwise their difference would express $p$ as a combination of the camera columns. Conversely, if the camera can reproduce $p$, any change in the coefficient can be cancelled by adjusting the camera.
+
+### Four branches settle the rank question
+
+The root, L and R have A = B. They stay noncollinear after rounding because L and R share a height, their horizontal separation exceeds 0.58 drawing units and their height above the root exceeds 0.70. The shared grid preserves equality and rounding can shrink either separation by at most one pixel.
+
+Fit the affine map from A to C on these three rows. Write $e_t$ for the two-component error at a two-turn address $t$, measured minus predicted. The estimator sets $p$ to zero through depth two. At depth three it puts the error for the **last two letters** in the corresponding pair of rows of $S$.
+
+| Three-turn address with A = B | LLL | LLR | RRL | RRR |
+| --- | --- | --- | --- | --- |
+| Entry of the decay column | $e_{LL}$ | $e_{LR}$ | $e_{RL}$ | $e_{RR}$ |
+
+Any affine function of A and B that vanishes at the root, L and R vanishes **everywhere on the plane A = B**. All four addresses above lie on that plane. Thus a single nonzero two-turn effect puts $p$ outside the camera columns. If all four effects vanish, $p$ is zero. This gives an exact criterion whenever the three anchors span the plane and the four equalities persist.
+
+### Why rounding cannot erase every effect here
+
+Use $t=LL$ for the repeat trigger and $t=LR$ for the switch trigger. Write $a_i,c_i$ for the original A and C heights relative to the root. Let $\beta=c_L/a_L$. In each case
+
+$$
+a_L>0.70,\quad 0<a_t<1.15,\quad |\beta|\le1,\quad c_t-\beta a_t<-0.31.
+$$
+
+[The certificate](../phase_proof.py) checks the inequalities on the printed table with exact fractions. For switches, undo the 0.32 drop on LL and RR and apply it to LR and RL instead. Deeper C values never enter $p$. For the ideal generator the two arc recipes have identical scores along the required branches and siblings. On their common plane $\beta=\cos(121^\circ)+\sin(121^\circ)$ lies between −1 and 1, and the triggered error is exactly −0.32.
+
+Write $Y_i,H_i$ for the A and C height differences **after** rounding at scale $s$. Every difference incurs at most one pixel of error, including on ties. L and R have equal A heights and equal C heights, so the fitted vertical prediction on the plane depends only on height. With $r=Y_t/Y_L$ the measured error is
+
+$$
+e_{t,y}=H_t-r H_L,\qquad |r|\le\frac{1.15s+1}{0.70s-1}<2\quad(s\ge20).
+$$
+
+Each $H_i-\beta Y_i$ differs from $s(c_i-\beta a_i)$ by at most two pixels. Subtract $r$ times this expression at L from the expression at $t$. The $Y$ terms cancel, and $c_L-\beta a_L=0$. Hence
+
+$$
+e_{t,y}\le s(c_t-\beta a_t)+2(1+|r|)<-0.31s+6<0.
+$$
+
+That is enough. Even the worst alignment leaves a vertical effect of magnitude greater than 3.3 pixels at scale 30 and 40.5 pixels at 150. The bound of 20 is sufficient. We have not determined the smallest possible scale.
+
+**A case where the result breaks.** At one pixel per unit use phases $(0.3,0,0.7,0)$ in order A/B x, A/B y, C x, C y. The rounded A anchors are $(0,0),(0,1),(1,1)$. All seven initial C readings are $(1,0)$ for both triggers. The plane is still determined, but every effect vanishes and the decay column disappears.
+
+### What the percentages measure
+
+For the 15 printed A and B pairs, split each phase axis wherever a coordinate changes pixel. Each rectangle has constant rounded rows except on boundaries of zero area. [Summing the areas with exact fractions](audit.py) gives the following percentages, rounded for display. The rank identity holds even at boundaries with consistent nearest-integer rounding.
+
+| Visible rank | Joint rank | At 30 px/unit | At 150 px/unit |
+| ---: | ---: | ---: | ---: |
+| 3 | 7 | 3.2287805% | 0% |
+| 4 | 9 | 40.3958819% | 0% |
+| 5 | 11 | 56.3753376% | 100% |
+
+Since the identity holds for every C phase, the same area gives the probability of a rank-deficient joint system under independent uniform offsets in all four coordinates. It is **43.6246624%** at 30 pixels per unit and **0%** at 150. The 422 of 1,000 draws (42.2%) estimate the coarse-grid probability numerically. The exact area uses the printed decimals, while the simulation uses generated floating-point inputs. This is a statement about mathematical rank under the rounding model. A numerical solver's rank cutoff is a separate implementation choice.
+
+**Unique can still be wrong.** In the 422 deficient trials, the median fitted factor was 0.6804 for repeats and 0.7270 for switches. The true factor was 0.72 in both. The full solver declines to return an underdetermined camera. The diagnostic script extracts the decay coefficient separately. A unique least-squares answer does not imply that only one physical decay law could produce those pixels.
 
 Independent perturbations can violate the solver's shared-plane prerequisite. A 0.00001-unit change to Bx alone at the root triggers its equality guard. That is a limitation of this estimator. It does not show that all estimators fail.
 
+## Can two different decay factors produce the same pixels?
+
+**Yes, even at full rank.** Use the repeat trigger, 150 pixels per unit, zero phases and nearest-integer rounding with ties to even. For the printed data consider changing just the generating multiplier $g$. Keep each unrounded baseline and the 0.32 initial drop fixed. Of the 15 rows, only four heights change.
+
+| Three-turn address | Change from the printed height | Original rounded height |
+| --- | --- | ---: |
+| LLL and RRR | $-0.32(g-0.72)$ | −54 |
+| LRR and RLL | $-0.32(g-0.72)$ | 21 |
+
+For an original height $c$ and pixel $k$, require $150(c-0.32(g-0.72))$ to lie within half a pixel of $k$. Include equality for an even $k$ and exclude it for an odd $k$. Intersecting the four resulting intervals gives the entire set of compatible multipliers.
+
+| Calculation on the same pixels | Result, rounded for display |
+| --- | --- |
+| Multipliers that reproduce all 15 rows with the original baseline | $[0.7113112247,\,0.7227940594)$ |
+| Joint least-squares estimate with the camera refitted | $0.7082319399$ |
+
+For example, **0.712, 0.720 and 0.722 give identical pixels**. The estimate lies outside the interval. The first calculation asks which inputs to a fixed generator would land anywhere inside the observed bins. The second estimates the two-turn effects from rounded data, fits the camera again and minimizes squared distances to pixel centers. These are different questions. Rank 11 guarantees a unique optimizer for the second. It cannot recover the information lost to rounding in the first.
+
+[The exact calculation](decay.py) solves the bin inequalities and the full normal equations using fractions. [The numerical check](../grid_check.py) also runs the two alternative multipliers through the floating-point generator. The interval refers to this specific fixed-baseline perturbation of the printed repeat data. Allowing the baseline or the phase to change gives a different inference problem.
+
 ## Reproduce the audit
 
-Run from the repository root with Python 3.10 or later. The first command uses only the standard library. The other two require NumPy.
+Run from the repository root with Python 3.10 or later. The first three commands use only the standard library. The last two require NumPy.
 
 ```sh
 python3 review/audit.py --table
+python3 phase_proof.py
+python3 review/decay.py
 python3 grid_check.py
 python3 verify.py
 ```
 
-[Exact checks](audit.py) use only [the original observations](Blind-Review.md) and check that the second brief reproduces them exactly. [The sampling script](../grid_check.py) uses NumPy PCG64 with seed 20261213, in order A/B x, A/B y, C x, C y for each trial, 30 pixels per unit first, then 150 without reseeding. The numerical run uses the generated floating-point coordinates. The area calculation uses the decimal strings as rationals.
+[Exact checks](audit.py) use only [the original observations](Blind-Review.md) and check that both follow-up briefs reproduce them exactly. [The sampling script](../grid_check.py) uses NumPy PCG64 with seed 20261213, in order A/B x, A/B y, C x, C y for each trial, 30 pixels per unit first, then 150 without reseeding. The numerical run uses the generated floating-point coordinates. The area calculation uses the decimal strings as rationals.

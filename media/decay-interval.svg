@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Which decay factors give the same pixels?</title>
+  <desc id="desc">At 150 pixels per unit and zero offsets, the fixed repeat generator produces identical observations from about 0.71131 up to 0.72279. Its true factor 0.72 is inside. The joint least-squares fit of 0.70823 is outside.</desc>
+  <rect width="960" height="300" fill="#0b1622" rx="15"/>
+  <!-- Horizontal position is 100 + 40000 * (g - 0.706). Values from review/decay.py. -->
+  <g font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle" fill="#f1f5f9">
+    <g font-size="24">
+      <text x="189.278" y="47" fill="#ffc475">Joint fit</text>
+      <text x="660" y="47">Generator</text>
+    </g>
+    <g font-size="30" font-weight="bold">
+      <text x="189.278" y="86" fill="#ffc475">0.70823</text>
+      <text x="660" y="86">0.72000</text>
+    </g>
+    <path d="M56 145 H904" stroke="#658199" stroke-width="3"/>
+    <path d="M312.449 145 H771.762" stroke="#70e3cb" stroke-width="12"/>
+    <path d="M189.278 103 V145" stroke="#ffc475" stroke-width="3"/>
+    <path d="M660 103 V145" stroke="#f1f5f9" stroke-width="3"/>
+    <circle cx="312.449" cy="145" r="10" fill="#70e3cb"/>
+    <circle cx="771.762" cy="145" r="9" stroke="#70e3cb" stroke-width="4" fill="#0b1622"/>
+    <circle cx="660" cy="145" r="11" fill="#f1f5f9" stroke="#0b1622" stroke-width="3"/>
+    <path d="M189.278 131 l14 14 -14 14 -14 -14 Z" fill="#ffc475"/>
+    <g font-size="24" fill="#70e3cb">
+      <text x="312.449" y="191">0.71131</text>
+      <text x="771.762" y="191">0.72279</text>
+    </g>
+    <text x="480" y="244" font-weight="bold" font-size="26" fill="#70e3cb">Every factor in teal gives the same pixels</text>
+    <text x="480" y="278" fill="#b5c8d9" font-size="20">Fixed baseline · Repeat rule · 150 pixels per unit · Zero grid offsets</text>
+  </g>
+</svg>

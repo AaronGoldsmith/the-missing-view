@@ -5,11 +5,13 @@ visible points and grid phases. Summary statistics are conditional on
 full rank. No extra noise or clipping is applied.
 """
 from collections import Counter
+from fractions import Fraction
 
 import numpy as np
 
 from anchor_check import joint_fit, joint_system
-from MissingView.worlds import target, trees
+from MissingView.worlds import index, target, trees
+from phase_proof import PROBES, SHARED, check_inputs
 
 SEED = 20261213
 DRAWS = 1000
@@ -43,7 +45,7 @@ def sample():
                 system, rhs, _ = joint_system(visible, y)
                 coef, _, joint_rank, _ = np.linalg.lstsq(system, rhs, rcond=None)
                 # Each output contributes a copy of the visible design.
-                # The last column still adds one direction in these trials.
+                # Compare numerical rank to the theorem in phase_proof.py.
                 assert joint_rank == 2*rank + 1
                 if joint_rank == 11:
                     ratios[i].append(coef[-1])
@@ -62,15 +64,47 @@ def sample():
 
 def controls():
     x, targets = training_data()
+    # Check the theorem's premises on the actual binary64 training inputs,
+    # interpreted as exact numbers before scaling and rounding.
+    probes = [index(w) for w in PROBES]
+    for t, trigger in zip(targets, ("LL", "LR"), strict=True):
+        raw = np.column_stack([x, t])
+        rows = {w: tuple(map(Fraction, raw[index(w if w != "root" else "")]))
+                for w in SHARED + PROBES}
+        check_inputs(rows, trigger)
+
+        # At one pixel/unit the first three anchors remain noncollinear,
+        # yet all four offsets vanish. Test the solver's actual column.
+        a = np.rint(x + [.3, 0, .3, 0])
+        b = np.rint(t + [.7, 0])
+        system, _, effects = joint_system(a, b)
+        np.testing.assert_array_equal(effects, np.zeros_like(effects))
+        assert not np.any(system[:, -1])
+
     # Use the unchanged joint_fit path at a fixed phase.
     for scale in (30, 150):
         for t in targets:
+            a, b = np.rint(scale*x), np.rint(scale*t)
+            system, _, effects = joint_system(a, b)
+            pattern = system[:, -1].reshape(-1, 2)
+            assert not np.any(pattern[:7])
+            np.testing.assert_array_equal(pattern[probes], effects)
             try:
-                _, ratio = joint_fit(np.rint(scale*x), np.rint(scale*t))
+                _, ratio = joint_fit(a, b)
             except ValueError as exc:
                 assert scale == 30 and "rank 9/11" in str(exc)
             else:
                 assert scale == 150 and abs(ratio-.72) < .02
+    # Numerical cross-check for the exact example in review/decay.py.
+    # Vary only the multiplier applied to depth-three repeated turns.
+    baseline = np.rint(150*targets[0])
+    for gamma in (.712, .722):
+        world = trees(3)
+        world[[index(w) for w in ("LLL", "LRR", "RLL", "RRR")], 4] += gamma - .72
+        np.testing.assert_array_equal(np.rint(150*target(world, True)), baseline)
+    _, fitted = joint_fit(np.rint(150*x), baseline)
+    assert .70823193 < fitted < .70823194
+
     # This is a violated precondition, not a test of estimation accuracy.
     perturbed = x.copy()
     perturbed[0, 2] += 1e-5
