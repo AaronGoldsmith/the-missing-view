@@ -20,7 +20,7 @@ HALF = Q(1, 2)
 def data():
     text = Path(__file__).with_name("Blind-Review.md").read_text(encoding="utf-8")
     raw = text.split("```csv\n")[1].split("```")[0]
-    for name in ("Follow-Up.md", "Third-Pass.md"):
+    for name in ("Follow-Up.md", "Third-Pass.md", "Fourth-Pass.md"):
         followup = Path(__file__).with_name(name).read_text(encoding="utf-8")
         assert followup.split("```csv\n")[1].split("```")[0] == raw
     rows = {}
@@ -92,6 +92,14 @@ def switch_cutoff(word):
     return amount
 
 
+def fit_baseline(rows, column):
+    """Fit one affine output on the original five calibration addresses."""
+    inv, _ = inverse_and_det([rows[w][:4] + (Q(1),) for w in BASIS])
+    target = [rows[w][column] for w in BASIS]
+    coefficients = [dot(row, target) for row in inv]
+    return {w: dot(row[:4] + (Q(1),), coefficients) for w, row in rows.items()}
+
+
 def check_rank(rows):
     def minor(names, columns):
         return [[rows[w][j] - rows["root"][j] for j in columns] for w in names]
@@ -108,15 +116,7 @@ def check_rank(rows):
     print(f"Five-column determinant {float(det5):.12g}. At ±{float(e)}, "
           f"the norm bound is {float(10*e*norm):.9f} < 1.")
 
-    # Affine functions of the four inputs with a final intercept.
-    inv, _ = inverse_and_det([rows[w][:4] + (Q(1),) for w in BASIS])
-
-    def fit(column):
-        target = [rows[w][column] for w in BASIS]
-        coefficients = [dot(row, target) for row in inv]
-        return {w: dot(row[:4] + (Q(1),), coefficients) for w, row in rows.items()}
-
-    cx, cy = fit(4), fit(5)
+    cx, cy = fit_baseline(rows, 4), fit_baseline(rows, 5)
     observed = [w for w in rows if w not in WORDS]
     assert len(observed) == 15
     error = max(abs(rows[w][4] - cx[w]) for w in observed)

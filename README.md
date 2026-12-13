@@ -93,6 +93,32 @@ In the middle row, two explanations give the same reply. At that alignment **no 
 
 [Review findings and counterexamples](review/Findings.md) · [Exact checks from the printed data](review/audit.py)
 
+## When the best question has a known answer
+
+Suppose five rules fit every height you have seen. Your camera rounds to pixels, and you don’t know where the grid starts. **Which measurement should you ask for next?**
+
+At 30 pixels per unit, choosing all the addresses in advance requires **four** readings to guarantee the right law. Choosing as you go takes **at most three**. The trick is to measure a point where every rule agrees. Its height is known, so its rounded value tells you which grid offsets could explain your earlier readings.
+
+<details>
+<summary><strong>See the two ties and try the decision rule</strong></summary>
+
+Read `LLLL` and `LRLL`. Only two pairs of replies leave multiple laws possible. Both leave geometric and linear decay in play. Each calls for a different reference point.
+
+![For readings (−18, 7), LRRL separates the possible grid offsets for the two laws. For (−17, 7), use LLLR.](media/grid-references.svg)
+
+```sh
+python3 review/queries.py -18 7
+python3 review/queries.py -18 7 6
+```
+
+The first command recommends measuring LRRL. The second adds a reading of 6 there and identifies the linear law.
+
+</details>
+
+There’s a limit. If the hidden grid offset can vary over a total span greater than about **0.00962 pixel**, two laws can produce identical answers at all 16 addresses. This is a worst-case result for the five supplied laws, the fixed baseline and this particular grid. We supplied the laws and used a search over possible replies to design the strategy.
+
+[The proof, strategy and exact drift limit](review/Queries.md) · [One-file challenge for a returning reviewer](review/Fourth-Pass.md)
+
 ## When the measuring stick moves
 
 We changed the hidden effect to fire on **switches**. The true decay factor stayed at 0.72. Our original solver estimated **−0.14**.

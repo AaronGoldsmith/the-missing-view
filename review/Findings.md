@@ -12,6 +12,8 @@ The [original revision](https://github.com/AaronGoldsmith/the-missing-view/tree/
 
 The reviewer later reported reproducing the grid results from the findings and sampling script. The [all-phase proof](#why-the-decay-coefficient-stays-unique) and [fixed-baseline interval](#can-two-different-decay-factors-produce-the-same-pixels) were developed after that report. The [third review brief](Third-Pass.md) contains the questions and data without the answers.
 
+**Update after the third review.** The reviewer reported the same grid ranks and decay estimate. The pasted code included the interval calculation and summarized two other checks in comments. We reproduced the 20 × 11 × 16 × 9 distinct axis states for each scale and trigger, including ties to even, and checked the vertical witness on that partition in [phase_proof.py](../phase_proof.py). The offsets are calculated first and then held fixed in the 11-parameter solve. The [five-law experiment](Queries.md) now includes the fixed-design results, an adaptive strategy and a limit on grid drift.
+
 ## Three meanings of dimension
 
 | Object under fixed affine cameras | Minimum dimension | Evidence |
@@ -195,4 +197,4 @@ python3 grid_check.py
 python3 verify.py
 ```
 
-[Exact checks](audit.py) use only [the original observations](Blind-Review.md) and check that both follow-up briefs reproduce them exactly. [The sampling script](../grid_check.py) uses NumPy PCG64 with seed 20261213, in order A/B x, A/B y, C x, C y for each trial, 30 pixels per unit first, then 150 without reseeding. The numerical run uses the generated floating-point coordinates. The area calculation uses the decimal strings as rationals.
+[Exact checks](audit.py) use only [the original observations](Blind-Review.md) and check that all follow-up briefs reproduce them exactly. [The sampling script](../grid_check.py) uses NumPy PCG64 with seed 20261213, in order A/B x, A/B y, C x, C y for each trial, 30 pixels per unit first, then 150 without reseeding. The numerical run uses the generated floating-point coordinates. The area calculation uses the decimal strings as rationals.

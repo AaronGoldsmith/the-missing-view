@@ -6,7 +6,7 @@ from fractions import Fraction as Q
 from math import floor
 
 from MissingView.certify import endpoint, palindrome, repeat
-from review.audit import data
+from review.audit import HALF, WORDS, ZERO, data, offsets
 
 PAIRS = ("LL", "LR", "RL", "RR")
 SHARED = ("root", "L", "R") + PAIRS
@@ -82,19 +82,52 @@ def check_coarse_example(rows):
     assert points[:3] == [(0, 0), (0, 1), (1, 1)]
 
 
+def rounded_states(rows, axes, scale):
+    """All rounded column states, including isolated ties to even."""
+    columns = [tuple(scale*row[j] for row in rows.values()) for j in axes]
+    cuts = sorted({ZERO, Q(1)} | {(HALF-v) % 1 for col in columns for v in col})
+    samples = cuts[:-1] + [(a+b)/2 for a, b in zip(cuts, cuts[1:])]
+    return {tuple(tuple(round(v+f) for v in col) for col in columns) for f in samples}
+
+
+def check_partition(rows, trigger):
+    """Cross-check the two scales by a finite enumeration of phase states."""
+    names = list(rows)
+    assert names[:3] == ["root", "L", "R"]
+    t = names.index(trigger)
+    shared = [names.index(w) for w in SHARED + PROBES]
+    for scale in (30, 150):
+        xx, yy, cx, cy = [rounded_states(rows, axes, scale)
+                          for axes in ((0, 2), (1, 3), (4,), (5,))]
+        assert (len(xx), len(yy), len(cx), len(cy)) == (20, 11, 16, 9)
+        # Factor the Cartesian product. Horizontal C readings never affect
+        # the vertical witness. Horizontal A only needs to separate L and R.
+        for a, b in xx:
+            assert a[1] != a[2] and all(a[i] == b[i] for i in shared)
+        for y, by in yy:
+            assert y[1] == y[2] > y[0] and all(y[i] == by[i] for i in shared)
+            for (h,) in cy:
+                assert h[1] == h[2]
+                # The vertical effect times the positive rounded rise.
+                assert (h[t]-h[0])*(y[1]-y[0]) < (h[1]-h[0])*(y[t]-y[0])
+        print(f"Trigger {trigger}, {scale} px/unit: 20 x 11 x 16 x 9 phase states checked.")
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run with assertions enabled.")
     assert tuple(w[-2:] for w in PROBES) == PAIRS
     check_ideal_geometry()
-    printed = data()
-    # Only two-turn targets change among the seven rows defining effects.
-    switched = printed.copy()
-    for w in PAIRS:
-        step = Q("0.32") if w[0] == w[1] else -Q("0.32")
-        switched[w] = printed[w][:5] + (printed[w][5] + step,)
+    printed = {w: row for w, row in data().items() if w not in WORDS}
+    switched = {}
+    for name, row in printed.items():
+        w = "" if name == "root" else name
+        total = sum((Q(".32") * Q(".72")**i for i in range(len(w)-1)), ZERO)
+        # The switch drop is the total possible drop minus the repeat drop.
+        switched[name] = row[:5] + (row[5] + 2*offsets(w)[0] - total,)
     for rows, trigger in ((printed, "LL"), (switched, "LR")):
         check_inputs(rows, trigger)
+        check_partition(rows, trigger)
         check_coarse_example(rows)
     check_bound()
     print("At 1 px/unit, phases (0.3, 0, 0.7, 0) erase the decay column.")

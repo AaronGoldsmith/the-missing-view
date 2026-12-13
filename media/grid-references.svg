@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610" width="1000" height="610" role="img" aria-labelledby="title detail">
+  <title id="title">Which grid alignments still fit?</title>
+  <desc id="detail">After measuring LLLL and LRLL, a tie between linear and geometric leaves disjoint ranges of grid offsets. If the readings were minus 18 and 7, LRRL separates these ranges at 0.3071 pixel. For minus 17 and 7 use LLLR at 0.7477 pixel.</desc>
+  <rect width="1000" height="610" rx="15" fill="#0b1622"/>
+  <!-- Phase f is drawn at x = 95 + 820*f. Bars are left closed, right open. -->
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#f1f5f9">
+    <text x="50" y="57" font-size="36" font-weight="bold">Which grid alignments still fit?</text>
+    <g font-size="23">
+      <rect x="52" y="87" width="23" height="17" rx="3" fill="#ffc475"/>
+      <text x="85" y="104">L · Linear</text>
+      <rect x="268" y="87" width="23" height="17" rx="3" fill="#70e3cb"/>
+      <text x="302" y="104">G · Geometric</text>
+      <path d="M557 80 V110" stroke="#f1f5f9" stroke-width="3" stroke-dasharray="6 3"/>
+      <text x="574" y="104">Reference changes pixel</text>
+    </g>
+    <g stroke="#284356" stroke-width="2">
+      <path d="M95 196 H915 M95 418 H915"/>
+      <path d="M95 196 V290 M300 196 V290 M505 196 V290 M710 196 V290 M915 196 V290 M95 418 V512 M300 418 V512 M505 418 V512 M710 418 V512 M915 418 V512"/>
+    </g>
+    <g font-size="26" font-weight="bold">
+      <text x="52" y="166">Readings (−18, 7)</text>
+      <text x="948" y="166" text-anchor="end">Ask LRRL</text>
+      <text x="52" y="388">Readings (−17, 7)</text>
+      <text x="948" y="388" text-anchor="end">Ask LLLR</text>
+    </g>
+    <g fill="#182d3f">
+      <rect x="95" y="208" width="820" height="52"/>
+      <rect x="95" y="430" width="820" height="52"/>
+    </g>
+    <g fill="#ffc475">
+      <rect x="95" y="208" width="93.265" height="52"/>
+      <rect x="188.265" y="430" width="369.294" height="52"/>
+    </g>
+    <g fill="#70e3cb">
+      <rect x="354.724" y="208" width="450.706" height="52"/>
+      <rect x="805.430" y="430" width="109.570" height="52"/>
+    </g>
+    <path d="M346.833 186 V301 M708.097 408 V523" stroke="#f1f5f9" stroke-width="3" stroke-dasharray="7 5"/>
+    <g text-anchor="middle">
+      <g font-weight="bold" font-size="27" fill="#0b1622">
+        <text x="142" y="243">L</text><text x="580" y="243">G</text>
+        <text x="373" y="465">L</text><text x="860" y="465">G</text>
+      </g>
+      <g font-size="23">
+        <text x="219" y="294" fill="#ffc475">Returns 6</text>
+        <text x="631" y="294" fill="#70e3cb">Returns 7</text>
+        <text x="401" y="516" fill="#ffc475">Returns −10</text>
+        <text x="811" y="516" fill="#70e3cb">Returns −9</text>
+      </g>
+      <g font-size="20" fill="#c5d5e5">
+        <text x="346.833" y="326">0.3071</text>
+        <text x="708.097" y="548">0.7477</text>
+        <text x="95" y="548">0</text>
+        <text x="915" y="548">1</text>
+        <text x="505" y="586" font-size="23">Shared grid offset (pixels)</text>
+      </g>
+    </g>
+  </g>
+</svg>
