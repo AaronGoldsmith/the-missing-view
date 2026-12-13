@@ -97,10 +97,11 @@ def main():
         parser.error("Run without -O or PYTHONOPTIMIZE to enable assertions.")
     for script in ("certify.py", "pixel_proof.py"):
         print(run(SOURCE / script).rstrip())
+    print(run(ROOT / "review" / "audit.py").rstrip())
     if not args.proofs:
         check_reference()
         check_review()
-        for script in ("one_more_turn.py", "anchor_check.py"):
+        for script in ("one_more_turn.py", "anchor_check.py", "grid_check.py"):
             print(run(ROOT / script).rstrip())
     print("All requested checks passed.")
 

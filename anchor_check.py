@@ -11,7 +11,8 @@ from MissingView.infer import infer_pair_effect, predict
 from one_more_turn import ANCHORS, index
 
 
-def joint_fit(x, y):
+def joint_system(x, y):
+    """Build the 30 by 11 linear system conditional on the first seven rows."""
     if y.shape != (15, 2):
         raise ValueError("Expected target rows through depth three")
     np.testing.assert_allclose(x[:7, :2], x[:7, 2:], rtol=0, atol=1e-12)
@@ -30,7 +31,12 @@ def joint_fit(x, y):
     pattern[7:15] = np.tile(effects, (2, 1))
     design = np.column_stack([x[:15], np.ones(15)])
     system = np.column_stack([np.kron(design, np.eye(2)), pattern.ravel()])
-    coeff, _, rank, _ = np.linalg.lstsq(system, (y - inherited).ravel(), rcond=None)
+    return system, (y - inherited).ravel(), effects
+
+
+def joint_fit(x, y):
+    system, rhs, effects = joint_system(x, y)
+    coeff, _, rank, _ = np.linalg.lstsq(system, rhs, rcond=None)
     if rank != 11:
         raise ValueError(f"Parameters underdetermined, design rank {rank}/11")
     camera = coeff[:-1].reshape(5, 2)

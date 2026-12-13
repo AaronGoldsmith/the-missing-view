@@ -8,6 +8,8 @@
 
 Both pictures above fit every clue the observer was given. When the branches draw back, the five blue dots line up perfectly. The gold dot moves.
 
+**What we can prove.** These synthetic observations require five coordinates under fixed affine cameras at the stated precision. We supplied the candidate rules and the strategy for choosing a measurement. Whether an observer can learn either remains open.
+
 ## Two left turns
 
 Imagine you have two complete drawings of a tree. Every fork has an address. `LL` means left, then left again. You can find the same address in both drawings, so each point comes with two pairs of coordinates.
@@ -21,12 +23,12 @@ Someone hides a **third drawing** and shows you just five points in it. The anim
 | LRL, RLR | 0.352682 | 0.352682 |
 | **LL** | **0.207202** | **−0.112798** |
 
-Suppose each camera can mix coordinates with fixed weights and add a constant shift. Mathematicians call this an *affine* camera. These five points leave exactly one way to predict the third drawing from the first two.
+Suppose each camera can mix coordinates with fixed weights and add a constant shift. Mathematicians call this an *affine* camera. If four coordinates suffice, these five points leave exactly one way to predict the third drawing from the first two.
 
 On the left, it gets all **262,138** remaining points right to numerical precision. On the right, a repeated turn pulls the branch down. At `LL`, the prediction misses by **0.32**.
 
 <details>
-<summary><strong>How can one miss rule out every four-dimensional explanation?</strong></summary>
+<summary><strong>How can one miss rule out every four-dimensional affine explanation?</strong></summary>
 
 The first two drawings together span four independent directions. Any four-dimensional model that produces them must let us recover its four coordinates from those drawings. So its third camera must also be an affine function of the four numbers we see.
 
@@ -37,6 +39,8 @@ This counts the coordinates required by a camera model. It says nothing about ex
 [Work through the arithmetic](EXPERIMENTS.md#what-six-observations-prove) · [Check the exact determinant bounds](MissingView/certify.py)
 
 </details>
+
+**Where is the extra information?** A camera that remembers the turns could generate the same shift internally. Ordinary path readings cannot distinguish that camera from a world with an extra coordinate. [Why even an adaptive observer faces this limit](review/Findings.md#what-does-the-fifth-coordinate-belong-to)
 
 The catch is that **we chose `LL`**. A uniformly random pick from all remaining addresses would also expose the difference **99.9886%** of the time. Two left turns make a short proof. To test the value of choosing carefully, we needed a harder question.
 
@@ -68,6 +72,27 @@ We supplied both candidate rules and the selection strategy. Always asking for L
 
 </details>
 
+## What changed after review?
+
+A second AI agent proposed a different rival, a drop that shrinks by a constant amount each level. It used the calibration hint and chose `LLLL` before the reveal. That choice followed from its tie-break up to left-right symmetry. We give the agreement little weight as evidence for a general strategy.
+
+<details>
+<summary><strong>How can half a pixel change the answer?</strong></summary>
+
+The predictions below use the same fixed rules. Only the alignment of the final height measurement changes.
+
+| Reading at LLLL | Geometric | Linear | Capped |
+| :--- | ---: | ---: | ---: |
+| In drawing units | −0.612213 | −0.587125 | −0.446325 |
+| At 30 pixels per unit | −18 | −18 | −13 |
+| Same scale, shifted half a pixel | −18 | −17 | −13 |
+
+In the middle row, two explanations give the same reply. At that alignment **no single four-turn query** separates all three laws. Two suffice. In the last row, one suffices. We also constructed a fourth rule that agrees at LLLL even with perfect precision.
+
+</details>
+
+[Review findings and counterexamples](review/Findings.md) · [Exact checks from the printed data](review/audit.py)
+
 ## When the measuring stick moves
 
 We changed the hidden effect to fire on **switches**. The true decay factor stayed at 0.72. Our original solver estimated **−0.14**.
@@ -80,6 +105,8 @@ Two of its five calibration points, `LRL` and `RLR`, switch twice. The solver ha
 | [Round both inputs and targets to pixels](MissingView/forecast.py) | The root mean squared error fell from 93.2 to 5.2 pixels when the model used turn history. |
 | [Hide the fifth coordinate from every camera](MissingView/results.json) | The estimator saw only four directions in all 100 trials. |
 | [Use perspective cameras on a 3D scene](MissingView/test.py) | The affine test reported four dimensions in all 100 trials. A separate perspective test rejected none. |
+
+In a separate [grid alignment test](review/Findings.md#what-failed-in-the-grid-trials), the revised estimator could not fit a unique set of camera weights in 422 of 1,000 coarse-grid trials. The fitted decay coefficient was still unique in those trials.
 
 The deeper branches all belong to one synthetic tree. A better test would let an agent choose its own measurements in unfamiliar worlds, including worlds where **no available observation can settle the question**.
 
@@ -95,6 +122,6 @@ python3 -m pip install -r requirements.txt
 python3 verify.py
 ```
 
-For an independent review, give someone [only the blind data and questions](review/Blind-Review.md). Ask for two predictions and one chosen address before sharing the matching row from the [answer key](review/answers.csv).
+For a first pass, give someone [only the blind data and questions](review/Blind-Review.md). Ask for two predictions and one chosen address before sharing the matching row from the [answer key](review/answers.csv). For someone who already knows the result, use the [second review brief](review/Follow-Up.md).
 
 [Experimental notes and prior work](EXPERIMENTS.md) · [Math and rendering instructions](MissingView/README.md) · [All 700 rank trials](MissingView/trials.csv)

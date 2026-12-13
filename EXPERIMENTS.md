@@ -4,6 +4,8 @@
 
 The [film](media/The-Missing-View.mp4) and [short paper](media/The-Missing-View.pdf) describe the original experiment. The two follow-ups below test the limits of that result. All three use synthetic data. The candidate explanations and the rule for choosing a measurement were supplied by the experimenters. Learning either of those from experience remains an open task for this project.
 
+[The subsequent review](review/Findings.md) separates the exact generator from rounded decimal data, tests a third rule, and examines how measurement precision changes query choice. Its additional examples were constructed after the original reveal.
+
 ## What six observations prove
 
 An affine camera takes fixed weighted sums of the coordinates and adds a shift. The first two drawings together already span four independent directions. If four coordinates suffice, the third drawing must be an affine function of the first two. Five carefully placed matches fix that function completely.
@@ -60,7 +62,7 @@ We changed one thing. A pair now contributes when it switches direction. The tru
 
 Both estimators receive the same 15 unrounded third-view positions, two visible views and the tree order. Errors are root mean squared distances over 262,128 deeper positions in drawing units. These are related branches of one tree. Treating them as independent replications would exaggerate the evidence.
 
-The revised estimator uses a feature of this geometry. Both visible drawings coincide through depth two. Root, L and R determine the affine map on that shared plane, so we can measure the four two-turn effects directly. We then estimate the rest of the camera and the decay factor together. The code checks that the resulting 11 unknowns are identifiable numerically in both examples. The revision was designed after seeing the failure. Its behavior with noise, a different geometry or a different family of rules has yet to be established.
+The revised estimator uses a feature of this geometry. Both visible drawings coincide through depth two. Root, L and R determine the affine map on that shared plane, so we can measure the four two-turn effects directly. We then estimate the rest of the camera and the decay factor together. The code checks that the resulting 11 unknowns are identifiable numerically in both examples. The revision was designed after seeing the failure. The [grid check](grid_check.py) now tests shared pixel alignment and rounding. Generalization to new geometry, independent sensor noise or different rule families remains open.
 
 ## Reproduce the checks
 
@@ -74,6 +76,8 @@ python3 MissingView/test.py
 python3 MissingView/forecast.py
 python3 one_more_turn.py
 python3 anchor_check.py
+python3 review/audit.py --table
+python3 grid_check.py
 ```
 
 The two original numerical scripts regenerate their CSV and JSON files. The two follow-ups print results and check them with assertions. Floating-point last digits may vary. To regenerate the chart, install Matplotlib and run `python3 figure.py`. The figure uses exact fractions at the stated parameter values. The original [source directory](MissingView/) also contains an optional renderer. The [verification script](verify.py) runs the numerical scripts in a temporary folder to keep the reference files intact.

@@ -56,6 +56,8 @@ Subtract the root row. The four rows L, R, LRL and RLR have a nonzero four-by-fo
 
 All five landmarks have z = 0. Every alternating history also has z = 0, however long. At LL, z = 1. The unique prediction for the third y coordinate is about 0.207202. The second world gives −0.112798. This separation is exactly 0.32 in the construction. The determinant of the five directions (X,z) equals the earlier four-by-four determinant by expansion in the last column. The measured third y includes a nonzero multiple of z, so the three views need at least five affine directions. The construction supplies five, establishing equality.
 
+This exact result concerns the ideal generator. The [precision audit](../review/Findings.md#three-meanings-of-dimension) separately bounds the minimum dimension of the 15 printed observations with and without tolerance.
+
 ## What was learned
 
 The first stage shuffles node order consistently across views. It receives five landmarks and the two full matched images. The second stage receives the tree order and the first 15 third-view positions, through depth three. It starts from the five-landmark affine prediction and computes residual changes from parent to child. Four possible two-turn endings are allowed separate offsets. A shared geometric multiplier is assumed across levels. Neither those offsets nor the multiplier are given to the estimator.
