@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+.DS_Store
+MissingView/four.png
+MissingView/five.png
+
+# Local tooling and platform files
+.pytest_cache/
+.ruff_cache/
+Thumbs.db
