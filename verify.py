@@ -101,6 +101,8 @@ def main():
     print(run(ROOT / "phase_proof.py").rstrip())
     print(run(ROOT / "review" / "decay.py").rstrip())
     print(run(ROOT / "review" / "queries.py").rstrip())
+    print(run(ROOT / "review" / "sweep.py").rstrip())
+    print(run(ROOT / "review" / "hypothesis.py").rstrip())
     if not args.proofs:
         check_reference()
         check_review()
